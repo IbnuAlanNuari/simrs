@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Backend
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+.DS_Store

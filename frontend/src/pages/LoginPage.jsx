@@ -39,7 +39,7 @@ const LoginPage = () => {
             }
             
             setTimeout(() => {
-                navigate('/dashboard');
+                navigate('/audit-logs');
             }, 1000);
         } catch (err) {
             setError(err.detail || 'Username atau password salah.');

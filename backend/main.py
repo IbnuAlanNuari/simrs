@@ -1,8 +1,13 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routes import auth
+from app.routes import auth, audit_log
+from app.config.database import engine
+from app.models.audit_log import AuditLog
 
 app = FastAPI(title="SIMRS API", description="API untuk Sistem Informasi Manajemen Rumah Sakit")
+
+# Auto-create tables that don't exist yet
+AuditLog.metadata.create_all(bind=engine)
 
 # CORS Setup
 app.add_middleware(
@@ -15,6 +20,7 @@ app.add_middleware(
 
 # Include Routes
 app.include_router(auth.router)
+app.include_router(audit_log.router)
 
 @app.get("/")
 def read_root():

@@ -1,8 +1,8 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
-import DashboardPage from './pages/DashboardPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+import AuditLogPage from './pages/AuditLogPage';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -12,15 +12,15 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route 
-          path="/dashboard" 
+          path="/audit-logs" 
           element={
             <ProtectedRoute>
-              <DashboardPage />
+              <AuditLogPage />
             </ProtectedRoute>
           } 
         />
-        {/* Redirect root to login if not authenticated, or dashboard if already is */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/" element={<Navigate to="/audit-logs" replace />} />
+        <Route path="/dashboard" element={<Navigate to="/audit-logs" replace />} />
       </Routes>
     </Router>
   );

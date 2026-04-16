@@ -1,0 +1,9 @@
+{
+  "name": "simrs",
+  "private": true,
+  "scripts": {
+    "backend": "cd backend && (if exist venv\\Scripts\\python.exe (venv\\Scripts\\python.exe main.py) else (python main.py))",
+    "frontend": "npm run dev --prefix frontend",
+    "dev": "echo Dua terminal: npm run backend dan npm run frontend. Pastikan backend/venv sudah dibuat dan requirements terpasang."
+  }
+}

@@ -5,6 +5,7 @@ from sqlalchemy import func, desc, extract
 from app.config.database import get_db
 from app.models.audit_log import AuditLog
 from app.schemas.audit_log import AuditLogListResponse, AuditLogResponse, AuditLogStatsResponse
+from app.services.audit_archive_service import archive_and_clear_all_logs, archive_and_delete_single_log, archive_old_audit_logs
 from datetime import datetime, timedelta
 from typing import Optional
 import csv
@@ -260,19 +261,41 @@ def seed_audit_logs(db: Session = Depends(get_db)):
 
 @router.delete("/clear")
 def clear_all_audit_logs(db: Session = Depends(get_db)):
-    """Clear all audit log entries."""
-    count = db.query(AuditLog).delete()
-    db.commit()
-    return {"status": "success", "message": f"Cleared {count} audit logs"}
+    """Archive all active logs to secondary storage, then clear primary table."""
+    try:
+        result = archive_and_clear_all_logs(db)
+        return {
+            "status": "success",
+            "message": (
+                f"Arsip selesai. {result['archived']} log dipindahkan ke storage sekunder, "
+                f"{result['deleted_from_primary']} log dibersihkan dari server utama."
+            ),
+            **result,
+        }
+    except RuntimeError as exc:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=503, detail=str(exc))
 
 
 @router.delete("/{log_id}")
 def delete_audit_log(log_id: int, db: Session = Depends(get_db)):
-    """Delete a specific audit log entry by ID."""
+    """Archive one log to secondary storage, then remove it from primary table."""
     from fastapi import HTTPException
     log = db.query(AuditLog).filter(AuditLog.id == log_id).first()
     if not log:
         raise HTTPException(status_code=404, detail="Audit log not found")
-    db.delete(log)
-    db.commit()
-    return {"status": "success", "message": f"Audit log #{log_id} deleted"}
+    try:
+        result = archive_and_delete_single_log(log, db)
+        return {
+            "status": "success",
+            "message": f"Audit log #{log_id} diarsipkan ke storage sekunder dan dihapus dari server utama.",
+            **result,
+        }
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+
+@router.post("/archive/run")
+def run_audit_archive():
+    """Run archival process immediately for logs older than retention policy."""
+    return archive_old_audit_logs()

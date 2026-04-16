@@ -3,6 +3,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import LoginPage from './pages/LoginPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
 import AuditLogPage from './pages/AuditLogPage';
+import UserManagementPage from './pages/UserManagementPage';
+import RawatJalanPage from './pages/RawatJalanPage';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -19,6 +21,23 @@ function App() {
             </ProtectedRoute>
           } 
         />
+        <Route
+          path="/user-management"
+          element={
+            <ProtectedRoute>
+              <UserManagementPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/rawat-jalan"
+          element={
+            <ProtectedRoute>
+              <RawatJalanPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/outpatient-registration" element={<Navigate to="/rawat-jalan" replace />} />
         <Route path="/" element={<Navigate to="/audit-logs" replace />} />
         <Route path="/dashboard" element={<Navigate to="/audit-logs" replace />} />
       </Routes>

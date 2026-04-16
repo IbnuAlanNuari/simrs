@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { login } from '../services/authService';
 import { useNavigate } from 'react-router-dom';
+import '../styles/login-page.css';
 
 const LoginPage = () => {
     const navigate = useNavigate();
@@ -13,12 +14,24 @@ const LoginPage = () => {
     const [rememberMe, setRememberMe] = useState(false);
 
     useEffect(() => {
+        try {
+            const existing = localStorage.getItem('user');
+            if (existing) {
+                const u = JSON.parse(existing);
+                if (u?.username) {
+                    navigate('/audit-logs', { replace: true });
+                    return;
+                }
+            }
+        } catch {
+            localStorage.removeItem('user');
+        }
         const savedUsername = localStorage.getItem('savedUsername');
         if (savedUsername) {
             setUsername(savedUsername);
             setRememberMe(true);
         }
-    }, []);
+    }, [navigate]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -28,8 +41,13 @@ const LoginPage = () => {
 
         try {
             const data = await login(username, password);
-            setSuccess(`Selamat datang, ${data.user.fullname}!`);
-            
+            if (!data?.user?.username) {
+                setError('Login gagal: respons server tidak berisi data pengguna.');
+                return;
+            }
+            const who = data.user.fullname || data.user.username || 'Pengguna';
+            setSuccess(`Selamat datang, ${who}!`);
+
             localStorage.setItem('user', JSON.stringify(data.user));
 
             if (rememberMe) {
@@ -42,7 +60,7 @@ const LoginPage = () => {
                 navigate('/audit-logs');
             }, 1000);
         } catch (err) {
-            setError(err.detail || 'Username atau password salah.');
+            setError(err?.message || err?.detail || 'Username atau password salah.');
         } finally {
             setLoading(false);
         }
@@ -54,7 +72,7 @@ const LoginPage = () => {
             <section className="hidden md:flex w-[35%] lg:w-[30%] bg-blue-700 dark:bg-blue-900 flex-col justify-between items-start p-12 text-white relative">
                 <div className="w-full text-left">
                     <div className="flex items-center gap-3">
-                        <span className="material-symbols-outlined text-4xl" data-icon="medical_services" style={{ fontVariationSettings: "'FILL' 1" }}>medical_services</span>
+                        <span className="material-symbols-outlined text-4xl icon-fill" data-icon="medical_services">medical_services</span>
                         <h1 className="text-3xl font-extrabold tracking-tight font-headline">SIMRS</h1>
                     </div>
                     <p className="mt-4 text-blue-100 font-medium opacity-80 leading-relaxed max-w-xs">
@@ -81,7 +99,7 @@ const LoginPage = () => {
             <section className="flex-1 bg-surface flex flex-col justify-center items-center p-8 md:p-16">
                 {/* Mobile Brand Logo */}
                 <div className="md:hidden flex items-center gap-2 mb-12">
-                    <span className="material-symbols-outlined text-primary text-3xl" data-icon="medical_services" style={{ fontVariationSettings: "'FILL' 1" }}>medical_services</span>
+                    <span className="material-symbols-outlined text-primary text-3xl icon-fill" data-icon="medical_services">medical_services</span>
                     <span className="text-2xl font-black text-primary tracking-tight font-headline">SIMRS</span>
                 </div>
                 

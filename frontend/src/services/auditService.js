@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { apiUrl } from '../apiBase';
 
-const API_URL = 'http://localhost:8000/api/audit-logs';
+const API_URL = apiUrl('/api/audit-logs');
 
 export const getAuditLogs = async (page = 1, perPage = 15, filters = {}) => {
     try {

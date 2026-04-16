@@ -1,28 +1,113 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 
+const DASHBOARD_OPEN_KEY = 'sidebar.dashboardOpen';
+const REGISTRATION_OPEN_KEY = 'sidebar.registrationOpen';
+
+const readStoredOpenState = (key, fallback = false) => {
+    try {
+        const value = sessionStorage.getItem(key);
+        if (value === null) return fallback;
+        return value === '1';
+    } catch {
+        return fallback;
+    }
+};
+
+const writeStoredOpenState = (dashboardOpen, registrationOpen) => {
+    try {
+        sessionStorage.setItem(DASHBOARD_OPEN_KEY, dashboardOpen ? '1' : '0');
+        sessionStorage.setItem(REGISTRATION_OPEN_KEY, registrationOpen ? '1' : '0');
+    } catch {
+        // ignore storage failures
+    }
+};
+
 const Sidebar = ({ collapsed, onToggleCollapse }) => {
     const navigate = useNavigate();
     const location = useLocation();
-    const user = JSON.parse(localStorage.getItem('user')) || { fullname: 'Admin', username: 'admin' };
+    let user = { fullname: 'Pengguna', username: '' };
+    try {
+        const raw = localStorage.getItem('user');
+        if (raw) user = { ...user, ...JSON.parse(raw) };
+    } catch {
+        localStorage.removeItem('user');
+    }
 
-    const [dashboardOpen, setDashboardOpen] = useState(true);
+    const [dashboardOpen, setDashboardOpen] = useState(() => readStoredOpenState(DASHBOARD_OPEN_KEY, false));
+    const [registrationOpen, setRegistrationOpen] = useState(() => readStoredOpenState(REGISTRATION_OPEN_KEY, false));
+
+    const handleDashboardToggle = () => {
+        if (collapsed) {
+            if (onToggleCollapse) onToggleCollapse();
+            setDashboardOpen(true);
+            setRegistrationOpen(false);
+            writeStoredOpenState(true, false);
+            return;
+        }
+
+        const nextDashboard = !dashboardOpen;
+        const nextRegistration = nextDashboard ? false : registrationOpen;
+        setDashboardOpen(nextDashboard);
+        setRegistrationOpen(nextRegistration);
+        writeStoredOpenState(nextDashboard, nextRegistration);
+    };
+
+    const handleRegistrationToggle = () => {
+        if (collapsed) {
+            if (onToggleCollapse) onToggleCollapse();
+            setRegistrationOpen(true);
+            setDashboardOpen(false);
+            writeStoredOpenState(false, true);
+            return;
+        }
+
+        const nextRegistration = !registrationOpen;
+        const nextDashboard = nextRegistration ? false : dashboardOpen;
+        setRegistrationOpen(nextRegistration);
+        setDashboardOpen(nextDashboard);
+        writeStoredOpenState(nextDashboard, nextRegistration);
+    };
+
+    const navigateFromDashboard = (path) => {
+        if (path === '#') return;
+        setDashboardOpen(true);
+        writeStoredOpenState(true, registrationOpen);
+        navigate(path);
+    };
+
+    const navigateFromRegistration = (path) => {
+        if (path === '#') return;
+        setRegistrationOpen(true);
+        writeStoredOpenState(dashboardOpen, true);
+        navigate(path);
+    };
 
     const handleLogout = () => {
         localStorage.removeItem('user');
+        try {
+            sessionStorage.removeItem(DASHBOARD_OPEN_KEY);
+            sessionStorage.removeItem(REGISTRATION_OPEN_KEY);
+        } catch {
+            // ignore storage failures
+        }
         navigate('/login');
     };
 
     const dashboardChildren = [
         { icon: 'history', label: 'Log Aktivitas & Audit', path: '/audit-logs' },
-        { icon: 'manage_accounts', label: 'Manajemen Pengguna', path: '#' },
-        { icon: 'database', label: 'Data Master', path: '#' },
+        { icon: 'manage_accounts', label: 'Manajemen Pengguna', path: '/user-management' },
         { icon: 'settings_applications', label: 'Konfigurasi Sistem', path: '#' },
         { icon: 'campaign', label: 'Pusat Pemberitahuan', path: '#' },
         { icon: 'monitor_heart', label: 'Pemantauan Server', path: '#' },
     ];
 
+    const registrationChildren = [
+        { icon: 'local_hospital', label: 'Rawat Jalan', path: '/rawat-jalan' },
+    ];
+
     const isChildActive = dashboardChildren.some(c => c.path === location.pathname);
+    const isRegistrationActive = registrationChildren.some(c => c.path === location.pathname);
 
     return (
         <aside className={`fixed left-0 top-0 h-full flex flex-col bg-slate-50 dark:bg-slate-900 z-50 transition-all duration-300 ease-in-out ${collapsed ? 'w-[72px]' : 'w-72'}`}>
@@ -54,14 +139,7 @@ const Sidebar = ({ collapsed, onToggleCollapse }) => {
             <nav className="flex-1 px-3 space-y-1 overflow-y-auto overflow-x-hidden no-scrollbar">
                 {/* Dashboard Dropdown */}
                 <button
-                    onClick={() => {
-                        if (collapsed) {
-                            setCollapsed(false);
-                            setDashboardOpen(true);
-                        } else {
-                            setDashboardOpen(!dashboardOpen);
-                        }
-                    }}
+                    onClick={handleDashboardToggle}
                     className={`flex items-center w-full rounded-xl transition-all duration-200 active:scale-[0.98]
                         ${collapsed ? 'justify-center px-0 py-3' : 'justify-between px-4 py-3'}
                         ${isChildActive
@@ -91,7 +169,7 @@ const Sidebar = ({ collapsed, onToggleCollapse }) => {
                                 return (
                                     <button
                                         key={item.label}
-                                        onClick={() => item.path !== '#' && navigate(item.path)}
+                                        onClick={() => navigateFromDashboard(item.path)}
                                         className={`flex items-center gap-3 px-3 py-2.5 w-full text-left rounded-lg transition-all duration-150
                                             ${isActive
                                                 ? 'bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-300 font-bold shadow-sm'
@@ -109,30 +187,55 @@ const Sidebar = ({ collapsed, onToggleCollapse }) => {
                     </div>
                 )}
 
-                {/* Collapsed mini-icons for children */}
-                {collapsed && (
-                    <div className="space-y-1 pt-1">
-                        {dashboardChildren.map((item) => {
-                            const isActive = location.pathname === item.path;
-                            return (
-                                <button
-                                    key={item.label}
-                                    onClick={() => item.path !== '#' && navigate(item.path)}
-                                    title={item.label}
-                                    className={`flex items-center justify-center w-full py-2.5 rounded-xl transition-all duration-150
-                                        ${isActive
-                                            ? 'bg-white dark:bg-slate-800 text-blue-700 shadow-sm'
-                                            : 'text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-800'
-                                        }
-                                        ${item.path === '#' ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}
-                                    `}
-                                >
-                                    <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
-                                </button>
-                            );
-                        })}
+                {/* Registration Dropdown (Outside Dashboard) */}
+                <button
+                    onClick={handleRegistrationToggle}
+                    className={`flex items-center w-full rounded-xl transition-all duration-200 active:scale-[0.98]
+                        ${collapsed ? 'justify-center px-0 py-3' : 'justify-between px-4 py-3'}
+                        ${isRegistrationActive
+                            ? 'bg-blue-50 dark:bg-slate-800 text-blue-700 dark:text-blue-300'
+                            : 'text-slate-500 dark:text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-800'
+                        }
+                    `}
+                    title={collapsed ? 'Pendaftaran' : ''}
+                >
+                    <div className="flex items-center gap-3">
+                        <span className="material-symbols-outlined">assignment</span>
+                        {!collapsed && <span className="font-semibold text-sm">Pendaftaran</span>}
+                    </div>
+                    {!collapsed && (
+                        <span className={`material-symbols-outlined text-sm transition-transform duration-200 ${registrationOpen ? 'rotate-180' : ''}`}>
+                            expand_more
+                        </span>
+                    )}
+                </button>
+
+                {!collapsed && (
+                    <div className={`overflow-hidden transition-all duration-300 ease-in-out ${registrationOpen ? 'max-h-[200px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                        <div className="ml-4 pl-4 border-l-2 border-slate-200 dark:border-slate-700 space-y-0.5 py-1">
+                            {registrationChildren.map((item) => {
+                                const isActive = location.pathname === item.path;
+                                return (
+                                    <button
+                                        key={item.label}
+                                        onClick={() => navigateFromRegistration(item.path)}
+                                        className={`flex items-center gap-3 px-3 py-2.5 w-full text-left rounded-lg transition-all duration-150
+                                            ${isActive
+                                                ? 'bg-white dark:bg-slate-800 text-blue-700 dark:text-blue-300 font-bold shadow-sm'
+                                                : 'text-slate-500 dark:text-slate-400 hover:text-blue-600 hover:bg-white/60 dark:hover:bg-slate-800/60'
+                                            }
+                                            ${item.path === '#' ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                                        `}
+                                    >
+                                        <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+                                        <span className="text-sm font-medium truncate">{item.label}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                 )}
+
             </nav>
 
             {/* User Footer */}

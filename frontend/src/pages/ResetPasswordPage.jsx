@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import '../styles/reset-password-page.css';
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -41,7 +42,7 @@ export default function ResetPasswordPage() {
       <section className="hidden md:flex w-[35%] lg:w-[30%] bg-blue-700 dark:bg-blue-900 flex-col justify-between items-start p-12 text-white relative">
           <div className="w-full text-left">
               <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-4xl" data-icon="medical_services" style={{ fontVariationSettings: "'FILL' 1" }}>medical_services</span>
+                  <span className="material-symbols-outlined text-4xl icon-fill" data-icon="medical_services">medical_services</span>
                   <h1 className="text-3xl font-extrabold tracking-tight font-headline">SIMRS</h1>
               </div>
               <p className="mt-4 text-blue-100 font-medium opacity-80 leading-relaxed max-w-xs">
@@ -68,7 +69,7 @@ export default function ResetPasswordPage() {
         <div className="w-full max-w-[420px] space-y-10 z-10">
           
           <div className="flex md:hidden items-center justify-center space-x-3 mb-12">
-            <span className="material-symbols-outlined text-primary text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>medical_services</span>
+            <span className="material-symbols-outlined text-primary text-3xl icon-fill">medical_services</span>
             <span className="font-headline font-extrabold text-2xl text-primary tracking-tight">SIMRS</span>
           </div>
           

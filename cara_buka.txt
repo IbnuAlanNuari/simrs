@@ -1,15 +1,11 @@
 1. Cara Menghidupkan Frontend (React - http://localhost:5173/)
-Buka terminal baru, lalu pindah dulu ke dalam folder frontend sebelum menjalankan skripnya:
-
 bash
-cd frontend
-npm run dev
+- cd frontend
+- npm run dev
 (Jangan tutup terminal ini selama Anda sedang mengakses tampilan website).
 
 2. Cara Menghidupkan Backend (FastAPI - Koneksi Database/Login)
-Agar login berfungsi, sisi backend pun harus turut menyala. Buka jendela terminal Windows yang baru / tab terminal ke-2, lalu jalankan perintah ini:
-
 bash
-cd backend
+- cd backend
+- npm run backend
 venv\Scripts\python.exe main.py
-Singkatnya, kunci masalah Anda tadi adalah lupa mengetikkan cd frontend sebelum menjalankan npm run dev. Coba lakukan langkah 1 di atas, dan web Anda akan langsung hidup kembali! 🚀

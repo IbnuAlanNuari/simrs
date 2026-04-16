@@ -1,0 +1,31 @@
+@keyframes auditFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes auditSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.audit-fade-in {
+  animation: auditFadeIn 150ms ease-out;
+}
+
+.audit-slide-up {
+  animation: auditSlideUp 250ms ease-out;
+}
+
+.audit-slide-up-toast {
+  animation: auditSlideUp 300ms ease-out;
+}
